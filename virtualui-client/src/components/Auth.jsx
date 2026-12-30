@@ -1,32 +1,252 @@
-import React from 'react'
-import { AnimatePresence, motion } from "motion/react"
+import React, { useLayoutEffect, useRef, useState } from 'react'
+import { AnimatePresence, MotionConfig, motion, useMotionValue, useSpring } from "motion/react"
+import { TbX, TbLogin, TbSparkles, TbSettings, TbCopy, TbDownload } from "react-icons/tb";
+import { FcGoogle } from "react-icons/fc";
+import { FaGithub, FaApple } from "react-icons/fa6";
 
-function Auth() {
+const providers = [['Google', FcGoogle], ['GitHub', FaGithub], ['Apple', FaApple]]
+const input = 'w-full h-10 rounded-xl border border-white/8 bg-white/[0.035] px-4 hover:border-white/20 text-sm text-white outline-none transition focus:border-[#93a4ff] focus:shadow-[0_0_0_3px_rgba(99,120,255,0.25)]'
+
+function Light({ power, x, pulse }) {
   return (
-    <AnimatePresence>
-    <motion.div 
-    initial ={{opacity:0}}
-    animate ={{opacity:1}}
-    exit={{opacity:0}}
-    className='fixed inset-0 flex items-center justify-center bg-black/70
-    backdrop-blur-sm z-50 p-4'>
-
-      <motion.div className='flex flex-col sm:flex-row w-full max-w-880 max-h-[90vh] overflow-y-auto rounded-2xl border border-[#3be8ff]/10 shadow-[0_40px_80px_rgba(0,0,0,0.8)] relative'>
-       
-       {/* X button */}
-      <button className='absolute top-3 right-3 z-20 w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-white/50 hover:text-white transition-all cursor-pointer'>
-      
-      </button>
-
-      {/* left box */}
-
-      <div></div>
-
+    <motion.div aria-hidden='true' animate={{ opacity: power }} className='pointer-events-none absolute inset-0'>
+      <motion.div style={{ x }} className='absolute inset-x-0 bottom-full h-[60vh]'>
+        <div className='absolute left-1/2 -translate-x-1/2 bottom-0 h-full w-24 bg-linear-to-t from-[#5b6cff]/80 to-transparent blur-3xl' />
+        <div className='absolute left-1/2 -translate-x-1/2 bottom-0 h-full w-[3px] overflow-hidden [mask-image:linear-gradient(to_top,black_40%,transparent)]'>
+          <motion.span
+            animate={{ backgroundPositionY: ['0px', '160px'] }}
+            transition={{ duration: 1.2, repeat: Infinity, ease: 'linear' }}
+            style={{ backgroundImage: 'linear-gradient(to bottom, #6f82ff, #fff, #6f82ff)', backgroundSize: '100% 160px' }}
+            className='absolute inset-0' />
+        </div>
+        {pulse > 0 && (
+          <motion.span key={pulse}
+            initial={{ top: '55%', opacity: 0 }} animate={{ top: '96%', opacity: [0, 1, 0] }}
+            transition={{ duration: 0.5, ease: 'easeIn' }}
+            className='absolute left-1/2 -ml-1 h-10 w-2 rounded-full bg-white shadow-[0_0_20px_6px_#8fa0ff]' />
+        )}
+        <div className='absolute left-1/2 -translate-x-1/2 -bottom-3 h-6 w-28 rounded-full bg-white/80 blur-lg' />
       </motion.div>
 
+      <motion.div
+        animate={{ scaleX: [0.85, 1, 0.85] }}
+        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+        className='absolute -top-5 inset-x-4 h-10 rounded-[50%] bg-[#8f9dff] blur-xl' />
+      <div className='absolute -top-px inset-x-6 h-[3px] bg-linear-to-r from-transparent via-white to-transparent' />
 
+      <div className='absolute -left-5 top-0 h-48 w-8 bg-linear-to-b from-[#7b5cff] to-transparent blur-xl' />
+      <div className='absolute -right-5 top-0 h-48 w-8 bg-linear-to-b from-[#3aa0ff] to-transparent blur-xl' />
     </motion.div>
-    </AnimatePresence>
+  )
+}
+
+const steps = [
+  [TbLogin, 'Login with Google', 'One click and you are in.'],
+  [TbSparkles, 'Get 150 AI Credits', 'Use them to generate components.'],
+  [TbSettings, 'Customize Props', 'Fine-tune and preview every change live.'],
+  [TbCopy, 'Generate Components', 'Create AI-powered UI in seconds.'],
+  [TbDownload, 'Copy or Save', 'Take the JSX into your project.'],
+]
+
+const stats = [['150', 'AI credits'], ['∞', 'Components'], ['JSX', 'Ready']]
+
+function Logo({ className }) {
+  return (
+    <span className={`flex shrink-0 items-center justify-center rounded-xl border border-white/10 bg-black p-1.5 ${className}`}>
+      <svg viewBox='220 397 660 651' role='img' aria-label='PixelForge logo' className='h-full w-full'>
+        <path fill='#ff7200' d='M423 403H542L503 507H384ZM268 507H383L343 620H227ZM496 849H651L509 1042H351Z' />
+        <path fill='#faf6f2' d='M530 497H739C815 497 874 563 874 648C874 747 800 825 715 825H486L322 1042H254L383 709H692C721 709 748 681 748 653C748 634 734 620 715 620H485Z' />
+      </svg>
+    </span>
+  )
+}
+
+function HowItWorks() {
+  const [current, setCurrent] = useState(2)
+
+  return (
+    <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.6 }}
+      className='hidden md:block w-[360px]'>
+      <div className='flex items-center gap-3'>
+        <Logo className='h-11 w-11' />
+        <span className='text-xl font-bold text-white'>PixelForge</span>
+      </div>
+
+      <h3 className='mt-8 mb-3 text-sm font-semibold text-[#93a4ff]'>How it works</h3>
+
+      <ol className='space-y-1'>
+        {steps.map(([Icon, title, text], i) => {
+          const on = current === i
+          return (
+            <li key={title}>
+              <button type='button' onClick={() => setCurrent(i)} onPointerEnter={() => setCurrent(i)} onFocus={() => setCurrent(i)}
+                className='relative flex h-14 w-full items-center gap-4 rounded-xl px-3 text-left cursor-pointer'>
+                {on && <motion.span layoutId='step' className='absolute inset-0 rounded-xl border border-[#93a4ff]/25 bg-[#5b6cff]/10' />}
+                <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg transition-colors ${on ? 'bg-[#3350ff] text-white' : 'bg-white/5 text-[#93a4ff]'}`}>
+                  <Icon />
+                </span>
+                <span className='relative'>
+                  <span className={`block text-sm font-semibold ${on ? 'text-white' : 'text-white/60'}`}>{title}</span>
+                  {on && <span className='block text-xs text-white/50'>{text}</span>}
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </motion.div>
+  )
+}
+
+function FitScreen({ children, scaleRef }) {
+  const [scale, setScale] = useState(1)
+
+  const content = useRef(null)
+
+  useLayoutEffect(() => {
+    const node = content.current
+    const update = () => {
+      const next = Math.min(1, (window.innerHeight - 72) / node.offsetHeight, (window.innerWidth - 32) / node.offsetWidth)
+      scaleRef.current = next
+      setScale(next)
+    }
+    const observer = new ResizeObserver(update)
+    observer.observe(node)
+    window.addEventListener('resize', update)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', update)
+    }
+  }, [scaleRef])
+
+  return (
+    <div className='absolute left-1/2 top-1/2 mt-5 w-max' style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+      <div ref={content} className='flex items-center gap-16'>{children}</div>
+    </div>
+  )
+}
+
+function Auth({ open = true, onClose, onSubmit, onProvider, onForgot }) {
+  const [isSignup, setIsSignup] = useState(false)
+  const [show, setShow] = useState(false)
+  const [active, setActive] = useState(false)
+  const [pulse, setPulse] = useState(0)
+  const pointer = useMotionValue(0)
+  const x = useSpring(pointer, { stiffness: 90, damping: 18 })
+
+  const cardRef = useRef(null)
+  const scaleRef = useRef(1)
+
+  const follow = (e) => {
+    if (!cardRef.current) return
+    const box = cardRef.current.getBoundingClientRect()
+    const offset = (e.clientX - (box.left + box.width / 2)) / scaleRef.current
+    pointer.set(Math.max(-150, Math.min(150, offset)))
+  }
+
+  const handleSubmit = (e) => {
+    e.preventDefault()
+    onSubmit?.(Object.fromEntries(new FormData(e.currentTarget)))
+  }
+
+  return (
+    <MotionConfig reducedMotion='user'>
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onPointerMove={follow} onPointerDown={follow}
+            className='fixed inset-0 z-50 h-dvh overflow-hidden bg-[#04040a]'>
+
+            <button type='button' onClick={onClose} aria-label='Close' className='fixed top-4 right-4 z-20 w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white cursor-pointer'>
+              <TbX />
+            </button>
+
+            <FitScreen scaleRef={scaleRef}>
+              <HowItWorks />
+
+              <motion.div
+                ref={cardRef}
+                initial={{ opacity: 0, y: 14, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
+                className='relative w-[calc(100vw-32px)] max-w-[384px] md:w-[384px]'>
+
+                <Light power={active ? 1 : 0.7} x={x} pulse={pulse} />
+
+                <div
+                  onFocus={() => setActive(true)}
+                  onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setActive(false)}
+                  className='relative rounded-3xl bg-linear-to-b from-[#b8c2ff]/70 via-white/10 to-white/5 p-px shadow-[0_30px_80px_-20px_rgba(60,80,255,0.45)]'>
+                  <div className='rounded-[23px] bg-linear-to-b from-[#12122a] to-[#090911] p-6'>
+                  <Logo className='mx-auto mb-2 h-11 w-11' />
+                  <h2 className='text-2xl font-semibold tracking-tight text-white text-center'>{isSignup ? 'Create account' : 'Welcome'}</h2>
+                  <p className='mt-1.5 text-sm text-white/50 text-center'>{isSignup ? 'Sign up' : 'Sign in'} to generate AI-powered UI components in seconds</p>
+
+                  <dl className='mt-3 grid grid-cols-3 text-center'>
+                    {stats.map(([value, label]) => (
+                      <div key={label} className='flex flex-col-reverse'>
+                        <dt className='text-xs text-white/40'>{label}</dt>
+                        <dd className='text-lg font-bold text-[#93a4ff]'>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <div className='mt-4 grid grid-cols-3 gap-3'>
+                    {providers.map(([name, Icon]) => (
+                      <button key={name} type='button' aria-label={`Continue with ${name}`} onClick={() => onProvider?.(name)}
+                        className='flex h-10 items-center justify-center rounded-xl border border-white/8 bg-white/[0.035] text-xl text-white transition hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/8 cursor-pointer'>
+                        <Icon />
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className='my-3 flex items-center gap-3 text-xs text-white/40'>
+                    <span className='h-px flex-1 bg-white/10' />or use email<span className='h-px flex-1 bg-white/10' />
+                  </div>
+
+                  <form onSubmit={handleSubmit} onInput={() => setPulse((p) => p + 1)} className='space-y-3 text-sm text-white/80'>
+                    <label className='block'>Email
+                      <input name='email' type='email' required autoComplete='email' placeholder='you@example.com' className={`${input} mt-1.5 placeholder:text-white/30`} />
+                    </label>
+
+                    <div className='relative'>
+                      <label className='block'>Password
+                        <input name='password' type={show ? 'text' : 'password'} required autoComplete={isSignup ? 'new-password' : 'current-password'} className={`${input} mt-1.5 pr-14`} />
+                      </label>
+                      <button type='button' onClick={() => setShow(!show)} className='absolute right-3 bottom-3 text-xs text-white/50 hover:text-white cursor-pointer'>
+                        {show ? 'Hide' : 'Show'}
+                      </button>
+                    </div>
+
+                    {!isSignup && (
+                      <div className='flex items-center justify-between text-xs'>
+                        <label className='flex items-center gap-2 cursor-pointer'>
+                          <input type='checkbox' name='remember' className='accent-[#3350ff]' />Remember me
+                        </label>
+                        <button type='button' onClick={onForgot} className='text-[#93a4ff] hover:underline cursor-pointer'>Forgot password?</button>
+                      </div>
+                    )}
+
+                    <motion.button type='submit' whileTap={{ scale: 0.98 }}
+                      className='w-full h-11 rounded-xl bg-linear-to-b from-[#4c69ff] to-[#2e47ee] font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] hover:brightness-110 hover:shadow-[0_0_24px_rgba(51,80,255,0.6)] transition cursor-pointer'>
+                      {isSignup ? 'Sign up' : 'Sign in'}
+                    </motion.button>
+                  </form>
+
+                  <p className='mt-3 text-center text-xs text-white/50'>
+                    {isSignup ? 'Have an account?' : 'New here?'}{' '}
+                    <button type='button' onClick={() => setIsSignup(!isSignup)} className='text-[#93a4ff] hover:underline cursor-pointer'>
+                      {isSignup ? 'Sign in' : 'Sign up'}
+                    </button>
+                  </p>
+                  </div>
+                </div>
+              </motion.div>
+            </FitScreen>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </MotionConfig>
   )
 }
 

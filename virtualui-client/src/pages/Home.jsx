@@ -1,15 +1,13 @@
-import React from 'react'
+import React, { useState } from 'react'
 import Auth from '../components/Auth'
 
 function Home() {
+  const [showAuth, setShowAuth] = useState(false)
   return (
-    <div className='text--4xl text-[red]'>
-    
+    <div className=''>
+      <button className='px-4 py-2 bg-black text-amber-50' onClick={() => setShowAuth(true)}>Open</button>
 
-      Hello
-
-
-      <Auth/>
+      {showAuth && <Auth onClose={() => setShowAuth(false)} />}
     </div>
   )
 }
