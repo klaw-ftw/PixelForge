@@ -3,6 +3,8 @@ import { AnimatePresence, MotionConfig, motion, useMotionValue, useSpring } from
 import { TbX, TbLogin, TbSparkles, TbSettings, TbCopy, TbDownload } from "react-icons/tb";
 import { FcGoogle } from "react-icons/fc";
 import { FaGithub, FaApple } from "react-icons/fa6";
+import { signInWithPopup } from 'firebase/auth'
+import { auth, provider } from '../utils/firebase'
 
 const providers = [['Google', FcGoogle], ['GitHub', FaGithub], ['Apple', FaApple]]
 const input = 'w-full h-10 rounded-xl border border-white/8 bg-white/[0.035] px-4 hover:border-white/20 text-sm text-white outline-none transition focus:border-[#ff9a66]/70 focus:shadow-[0_0_0_3px_rgba(255,140,80,0.18)]'
@@ -151,6 +153,8 @@ function Auth({ open = true, onClose, onSubmit, onProvider, onForgot }) {
   const pointer = useMotionValue(0)
   const x = useSpring(pointer, { stiffness: 90, damping: 18 })
 
+  const [error, setError] = useState('')
+
   const cardRef = useRef(null)
   const scaleRef = useRef(1)
 
@@ -159,6 +163,26 @@ function Auth({ open = true, onClose, onSubmit, onProvider, onForgot }) {
     const box = cardRef.current.getBoundingClientRect()
     const offset = (e.clientX - (box.left + box.width / 2)) / scaleRef.current
     pointer.set(Math.max(-150, Math.min(150, offset)))
+  }
+
+  const handleProvider = async (name) => {
+    setError('')
+    if (name !== 'Google') {
+      onProvider?.(name)
+      return
+    }
+    try {
+      const response = await signInWithPopup(auth, provider)
+      const User = response.user
+      const userName = User.displayName
+      const email = User.email
+      console.log(userName, email)
+      onProvider?.(name, User)
+      onClose?.()
+    } catch (error) {
+      console.log(error)
+      setError('Google sign-in failed. Please try again.')
+    }
   }
 
   const handleSubmit = (e) => {
@@ -212,12 +236,14 @@ function Auth({ open = true, onClose, onSubmit, onProvider, onForgot }) {
 
                   <div className='mt-4 grid grid-cols-3 gap-3'>
                     {providers.map(([name, Icon]) => (
-                      <button key={name} type='button' aria-label={`Continue with ${name}`} onClick={() => onProvider?.(name)}
+                      <button key={name} type='button' aria-label={`Continue with ${name}`} onClick={() => handleProvider(name)}
                         className='flex h-10 items-center justify-center rounded-xl border border-white/8 bg-white/[0.035] text-xl text-white transition hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/8 cursor-pointer'>
                         <Icon />
                       </button>
                     ))}
                   </div>
+
+                  {error && <p role='alert' className='mt-2 text-center text-xs text-red-400'>{error}</p>}
 
                   <div className='my-3 flex items-center gap-3 text-xs text-white/40'>
                     <span className='h-px flex-1 bg-white/10' />or use email<span className='h-px flex-1 bg-white/10' />
