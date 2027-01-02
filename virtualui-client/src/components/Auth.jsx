@@ -2,12 +2,12 @@ import React, { useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, MotionConfig, motion, useMotionValue, useSpring } from "motion/react"
 import { TbX, TbLogin, TbSparkles, TbSettings, TbCopy, TbDownload } from "react-icons/tb";
 import { FcGoogle } from "react-icons/fc";
-import { FaGithub, FaApple } from "react-icons/fa6";
 import { signInWithPopup } from 'firebase/auth'
 import { auth, provider } from '../utils/firebase'
+import axios from "axios"
+import { ServerUrl } from '../App';
 
-const providers = [['Google', FcGoogle], ['GitHub', FaGithub], ['Apple', FaApple]]
-const input = 'w-full h-10 rounded-xl border border-white/8 bg-white/[0.035] px-4 hover:border-white/20 text-sm text-white outline-none transition focus:border-[#ff9a66]/70 focus:shadow-[0_0_0_3px_rgba(255,140,80,0.18)]'
+const input = 'w-full h-10 rounded-xl border border-[#5a3df0]/25 bg-white px-4 hover:border-[#5a3df0]/50 text-sm text-[#1f0638] outline-none transition focus:border-[#5a3df0] focus:shadow-[0_0_0_3px_rgba(90,61,240,0.2)]'
 
 function Light({ power, x, pulse }) {
   return (
@@ -70,10 +70,10 @@ function HowItWorks() {
       className='hidden md:block w-[360px]'>
       <div className='flex items-center gap-3'>
         <Logo className='h-16 w-16' />
-        <span className='text-xl font-bold text-white'>PixelForge</span>
+        <span className='text-xl font-bold text-[#1f0638]'>PixelForge</span>
       </div>
 
-      <h3 className='mt-8 mb-3 text-sm font-semibold text-[#b3a6ff]'>How it works</h3>
+      <h3 className='mt-8 mb-3 text-sm font-semibold text-[#5a3df0]'>How it works</h3>
 
       <ol className='space-y-1'>
         {steps.map(([Icon, title, text], i) => {
@@ -82,13 +82,13 @@ function HowItWorks() {
             <li key={title}>
               <button type='button' onClick={() => setCurrent(i)} onPointerEnter={() => setCurrent(i)} onFocus={() => setCurrent(i)}
                 className='relative flex h-14 w-full items-center gap-4 rounded-xl px-3 text-left cursor-pointer'>
-                {on && <motion.span layoutId='step' className='absolute inset-0 rounded-xl border border-[#b3a6ff]/25 bg-[#6a4dff]/10' />}
-                <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg transition-colors ${on ? 'bg-[#5a3df0] text-white' : 'bg-white/5 text-[#b3a6ff]'}`}>
+                {on && <motion.span layoutId='step' className='absolute inset-0 rounded-xl border border-[#b3a6ff]/25 bg-white/60' />}
+                <span className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-lg transition-colors ${on ? 'bg-[#5a3df0] text-white' : 'bg-white/70 text-[#5a3df0]'}`}>
                   <Icon />
                 </span>
                 <span className='relative'>
-                  <span className={`block text-sm font-semibold ${on ? 'text-white' : 'text-white/60'}`}>{title}</span>
-                  {on && <span className='block text-xs text-white/50'>{text}</span>}
+                  <span className={`block text-sm font-semibold ${on ? 'text-[#1f0638]' : 'text-[#1f0638]/70'}`}>{title}</span>
+                  {on && <span className='block text-xs text-[#1f0638]/70'>{text}</span>}
                 </span>
               </button>
             </li>
@@ -135,12 +135,37 @@ function MobileSteps() {
       <div className='flex justify-between px-4'>
         {steps.map(([Icon, title], i) => (
           <button key={title} type='button' aria-label={title} aria-pressed={current === i} onClick={() => setCurrent(i)}
-            className='flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 text-[#b3a6ff] aria-pressed:bg-[#5a3df0] aria-pressed:text-white cursor-pointer'>
+            className='flex h-9 w-9 items-center justify-center rounded-lg bg-white/70 text-[#5a3df0] aria-pressed:bg-[#5a3df0] aria-pressed:text-white cursor-pointer'>
             <Icon />
           </button>
         ))}
       </div>
-      <p className='mt-2 text-xs text-white/60'>{steps[current][1]}</p>
+      <p className='mt-2 text-xs text-[#1f0638]/70'>{steps[current][1]}</p>
+    </div>
+  )
+}
+
+const spheres = [['8%', '24%', 40], ['88%', '30%', 56], ['5%', '70%', 80], ['86%', '76%', 100], ['48%', '90%', 44]]
+const dots = [['14%', '14%'], ['30%', '82%'], ['67%', '10%'], ['78%', '56%'], ['22%', '48%'], ['93%', '12%']]
+
+function Backdrop() {
+  return (
+    <div aria-hidden='true' className='pointer-events-none absolute inset-0 overflow-hidden'>
+      <div className='absolute inset-0 bg-[radial-gradient(35%_40%_at_90%_15%,rgba(139,110,255,0.35),transparent),radial-gradient(35%_45%_at_5%_75%,rgba(139,110,255,0.28),transparent)]' />
+
+      <div className='absolute -inset-x-1/2 bottom-0 h-1/3 origin-bottom bg-[linear-gradient(#fff_2px,transparent_2px),linear-gradient(90deg,#fff_2px,transparent_2px)] bg-size-[64px_64px] [transform:perspective(400px)_rotateX(55deg)] [mask-image:linear-gradient(transparent,#000)]' />
+
+      {spheres.map(([left, top, size], i) => (
+        <motion.span key={left}
+          animate={{ x: [0, i % 2 ? -30 : 30, 0], y: [0, -50, 0], scale: [1, 1.12, 1] }}
+          transition={{ duration: 4 + i * 0.7, repeat: Infinity, ease: 'easeInOut' }}
+          style={{ left, top, width: size, height: size }}
+          className='absolute rounded-full bg-[radial-gradient(circle_at_30%_30%,#fff,#c9bdfa_55%,#9d8ce8)] shadow-[0_18px_30px_-10px_rgba(110,90,220,0.45)]' />
+      ))}
+
+      {dots.map(([left, top]) => (
+        <span key={left} style={{ left, top }} className='absolute h-1.5 w-1.5 rounded-full bg-[#9d8ce8]/60' />
+      ))}
     </div>
   )
 }
@@ -165,19 +190,17 @@ function Auth({ open = true, onClose, onSubmit, onProvider, onForgot }) {
     pointer.set(Math.max(-150, Math.min(150, offset)))
   }
 
-  const handleProvider = async (name) => {
+  const handleGoogle = async () => {
     setError('')
-    if (name !== 'Google') {
-      onProvider?.(name)
-      return
-    }
     try {
-      const response = await signInWithPopup(auth, provider)
-      const User = response.user
-      const userName = User.displayName
-      const email = User.email
-      console.log(userName, email)
-      onProvider?.(name, User)
+      const { user } = await signInWithPopup(auth, provider)
+      const result = await axios.post(
+        ServerUrl + '/api/auth/google',
+        { name: user.displayName, email: user.email },
+        { withCredentials: true }
+      )
+      console.log(result.data)
+      onProvider?.('Google', user)
       onClose?.()
     } catch (error) {
       console.log(error)
@@ -197,13 +220,15 @@ function Auth({ open = true, onClose, onSubmit, onProvider, onForgot }) {
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             onPointerMove={follow} onPointerDown={follow}
-            className='fixed inset-0 z-50 h-dvh overflow-hidden bg-[#0a0a10]'>
+            className='fixed inset-0 z-50 h-dvh overflow-hidden bg-[linear-gradient(to_bottom,#f7f6fd,#e4defa_70%,#cfdcfa)]'>
 
-            <button type='button' onClick={onClose} aria-label='Close' className='fixed top-4 right-4 z-20 w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 text-white/60 hover:text-white cursor-pointer'>
+            <button type='button' onClick={onClose} aria-label='Close' className='fixed top-4 right-4 z-20 w-9 h-9 flex items-center justify-center rounded-lg bg-white/70 text-[#1f0638] hover:bg-white cursor-pointer'>
               <TbX />
             </button>
 
-            <div aria-hidden='true' className='pointer-events-none absolute inset-0 bg-[radial-gradient(40%_35%_at_85%_12%,rgba(106,77,255,0.35),transparent),radial-gradient(35%_40%_at_10%_75%,rgba(100,60,180,0.22),transparent)]' />
+            <MotionConfig reducedMotion='never'>
+              <Backdrop />
+            </MotionConfig>
 
             <FitScreen scaleRef={scaleRef}>
               <HowItWorks />
@@ -219,46 +244,42 @@ function Auth({ open = true, onClose, onSubmit, onProvider, onForgot }) {
                 <div
                   onFocus={() => setActive(true)}
                   onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setActive(false)}
-                  className='relative rounded-3xl bg-linear-to-b from-[#b8c2ff]/70 via-white/10 to-white/5 p-px shadow-[0_30px_80px_-20px_rgba(60,80,255,0.45)]'>
-                  <div className='rounded-[23px] bg-[radial-gradient(70%_45%_at_100%_0%,rgba(122,97,255,0.45),transparent),radial-gradient(50%_40%_at_0%_70%,rgba(110,70,200,0.22),transparent)] bg-[#0f0f16] p-5 sm:p-6'>
+                  className='relative rounded-3xl bg-linear-to-b from-white via-[#c9bdfa] to-white p-px shadow-[0_30px_80px_-20px_rgba(90,61,240,0.4)]'>
+                  <div className='rounded-[23px] bg-white/80 backdrop-blur-xl p-5 sm:p-6'>
                   <Logo className='mx-auto mb-2 h-16 w-16' />
-                  <h2 className='text-2xl font-semibold tracking-tight text-white text-center'>{isSignup ? 'Create account' : 'Welcome'}</h2>
-                  <p className='mt-1.5 text-sm text-white/50 text-center'>{isSignup ? 'Sign up' : 'Sign in'} to generate AI-powered UI components in seconds</p>
+                  <h2 className='text-2xl font-semibold tracking-tight text-[#1f0638] text-center'>{isSignup ? 'Create account' : 'Welcome'}</h2>
+                  <p className='mt-1.5 text-sm text-[#1f0638]/70 text-center'>{isSignup ? 'Sign up' : 'Sign in'} to generate AI-powered UI components in seconds</p>
 
                   <dl className='mt-3 grid grid-cols-3 text-center'>
                     {stats.map(([value, label]) => (
                       <div key={label} className='flex flex-col-reverse'>
-                        <dt className='text-xs text-white/40'>{label}</dt>
-                        <dd className='text-lg font-bold text-[#b3a6ff]'>{value}</dd>
+                        <dt className='text-xs text-[#1f0638]/70'>{label}</dt>
+                        <dd className='text-lg font-bold text-[#5a3df0]'>{value}</dd>
                       </div>
                     ))}
                   </dl>
 
-                  <div className='mt-4 grid grid-cols-3 gap-3'>
-                    {providers.map(([name, Icon]) => (
-                      <button key={name} type='button' aria-label={`Continue with ${name}`} onClick={() => handleProvider(name)}
-                        className='flex h-10 items-center justify-center rounded-xl border border-white/8 bg-white/[0.035] text-xl text-white transition hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/8 cursor-pointer'>
-                        <Icon />
-                      </button>
-                    ))}
+                  <button type='button' onClick={handleGoogle}
+                    className='mt-4 flex h-10 w-full items-center justify-center gap-2 rounded-xl border border-[#5a3df0]/20 bg-white text-sm font-semibold text-[#1f0638] transition hover:-translate-y-0.5 hover:border-[#5a3df0]/60 hover:bg-[#f3f0ff] cursor-pointer'>
+                    <FcGoogle className='text-xl' />Continue with Google
+                  </button>
+
+                  {error && <p role='alert' className='mt-2 text-center text-xs text-red-600'>{error}</p>}
+
+                  <div className='my-3 flex items-center gap-3 text-xs text-[#1f0638]/70'>
+                    <span className='h-px flex-1 bg-[#5a3df0]/20' />or use email<span className='h-px flex-1 bg-[#5a3df0]/20' />
                   </div>
 
-                  {error && <p role='alert' className='mt-2 text-center text-xs text-red-400'>{error}</p>}
-
-                  <div className='my-3 flex items-center gap-3 text-xs text-white/40'>
-                    <span className='h-px flex-1 bg-white/10' />or use email<span className='h-px flex-1 bg-white/10' />
-                  </div>
-
-                  <form onSubmit={handleSubmit} onInput={() => setPulse((p) => p + 1)} className='space-y-3 text-sm text-white/80'>
+                  <form onSubmit={handleSubmit} onInput={() => setPulse((p) => p + 1)} className='space-y-3 text-sm text-[#1f0638]/70'>
                     <label className='block'>Email
-                      <input name='email' type='email' required autoComplete='email' placeholder='you@example.com' className={`${input} mt-1.5 placeholder:text-white/30`} />
+                      <input name='email' type='email' required autoComplete='email' placeholder='you@example.com' className={`${input} mt-1.5 placeholder:text-[#1f0638]/50`} />
                     </label>
 
                     <div className='relative'>
                       <label className='block'>Password
                         <input name='password' type={show ? 'text' : 'password'} required autoComplete={isSignup ? 'new-password' : 'current-password'} className={`${input} mt-1.5 pr-14`} />
                       </label>
-                      <button type='button' onClick={() => setShow(!show)} className='absolute right-3 bottom-3 text-xs text-white/50 hover:text-white cursor-pointer'>
+                      <button type='button' onClick={() => setShow(!show)} className='absolute right-3 bottom-3 text-xs text-[#1f0638]/70 hover:text-[#1f0638] cursor-pointer'>
                         {show ? 'Hide' : 'Show'}
                       </button>
                     </div>
@@ -268,19 +289,19 @@ function Auth({ open = true, onClose, onSubmit, onProvider, onForgot }) {
                         <label className='flex items-center gap-2 cursor-pointer'>
                           <input type='checkbox' name='remember' className='accent-[#5a3df0]' />Remember me
                         </label>
-                        <button type='button' onClick={onForgot} className='text-[#b3a6ff] hover:underline cursor-pointer'>Forgot password?</button>
+                        <button type='button' onClick={onForgot} className='text-[#5a3df0] hover:underline cursor-pointer'>Forgot password?</button>
                       </div>
                     )}
 
                     <motion.button type='submit' whileTap={{ scale: 0.98 }}
-                      className='w-full h-11 rounded-full bg-[radial-gradient(60%_140%_at_85%_50%,#fff_0%,#ffe2a8_35%,#d6d5da_75%)] font-bold uppercase text-[#14131a] shadow-[6px_0_24px_-4px_rgba(255,130,60,0.65)] transition hover:shadow-[8px_0_34px_-2px_rgba(255,130,60,0.9)] cursor-pointer'>
+                      className='w-full h-11 rounded-full bg-linear-to-r from-[#5a3df0] to-[#7b5cff] font-bold uppercase text-white shadow-[6px_0_24px_-4px_rgba(90,61,240,0.65)] transition hover:shadow-[8px_0_34px_-2px_rgba(90,61,240,0.9)] cursor-pointer'>
                       {isSignup ? 'Sign up' : 'Sign in'}
                     </motion.button>
                   </form>
 
-                  <p className='mt-3 text-center text-xs text-white/50'>
+                  <p className='mt-3 text-center text-xs text-[#1f0638]/70'>
                     {isSignup ? 'Have an account?' : 'New here?'}{' '}
-                    <button type='button' onClick={() => setIsSignup(!isSignup)} className='text-[#b3a6ff] hover:underline cursor-pointer'>
+                    <button type='button' onClick={() => setIsSignup(!isSignup)} className='text-[#5a3df0] hover:underline cursor-pointer'>
                       {isSignup ? 'Sign in' : 'Sign up'}
                     </button>
                   </p>

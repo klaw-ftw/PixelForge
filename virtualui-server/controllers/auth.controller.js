@@ -1,3 +1,4 @@
+
 import User from "../models/user.model.js";
 import { genToken } from "../configs/token.js";
 
@@ -5,13 +6,24 @@ export const googleAuth = async (req, res) => {
     try {
         const { name, email } = req.body;
 
+        if (!name || !email) {
+            return res.status(400).json({
+                message: "Name and email are required"
+            });
+        }
+
         let user = await User.findOne({ email });
 
         if (!user) {
+            // Create new user
             user = await User.create({
                 name,
                 email,
             });
+        } else {
+            // Update existing user's Google profile name
+            user.name = name;
+            await user.save();
         }
 
         const token = await genToken(user._id);
